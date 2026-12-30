@@ -24,13 +24,11 @@ def auth(c, email):
     t = c.post("/api/auth/login", json={"email": email, "password": "password123"}).json()["token"]
     return {"Authorization": f"Bearer {t}"}
 
-def test_cors_allows_configured_frontend_origin(client):
-    origins = [
-        origin.strip().rstrip("/")
-        for origin in os.getenv("FRONTEND_ORIGINS", "http://localhost:5173").split(",")
-        if origin.strip()
-    ]
-    origin = origins[0]
+@pytest.mark.parametrize("origin", [
+    "http://localhost:5173",
+    "https://flowchart-frontend.vercel.app",
+])
+def test_cors_allows_frontend_origins(client, origin):
     response = client.options(
         "/api/auth/login",
         headers={
@@ -40,8 +38,7 @@ def test_cors_allows_configured_frontend_origin(client):
         },
     )
     assert response.status_code == 200
-    expected_origin = "*" if "*" in origins else origin
-    assert response.headers["access-control-allow-origin"] == expected_origin
+    assert response.headers["access-control-allow-origin"] == origin
 
 def test_rubric_must_add_up(client):
     bad = {**A, "questions": [{**Q, "max_marks": 9}]}

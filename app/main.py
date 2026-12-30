@@ -12,10 +12,21 @@ from . import storage
 
 log = logging.getLogger("api")
 app = FastAPI(title="Flowchart assessments")
+default_frontend_origins = [
+    "http://localhost:5173",
+    "https://flowchart-frontend.vercel.app",
+    "https://flowchart-frontend-git-main-ashwinis-projects-6bc9cd01.vercel.app",
+]
 frontend_origins = [
-    origin.strip().rstrip("/")
-    for origin in os.getenv("FRONTEND_ORIGINS", "http://localhost:5173").split(",")
-    if origin.strip()
+    origin
+    for origin in dict.fromkeys(
+        origin.strip().rstrip("/")
+        for origin in (
+            default_frontend_origins
+            + os.getenv("FRONTEND_ORIGINS", "").split(",")
+        )
+        if origin.strip()
+    )
 ]
 app.add_middleware(
     CORSMiddleware,
