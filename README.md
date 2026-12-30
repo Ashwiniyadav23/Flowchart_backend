@@ -22,6 +22,9 @@ cp .env.example .env
 
 Set `JWT_SECRET` to a random value of at least 32 characters, and configure
 `GEMINI_API_KEY`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in `.env`.
+Set `FRONTEND_ORIGINS` to a comma-separated list of frontend origins allowed to
+call the API (for example, `http://localhost:5173` locally and your deployed
+frontend origin in production).
 
 For Cloudinary storage, set `CLOUDINARY_ENABLED=true` and provide the Cloudinary
 cloud name, API key, and API secret. Leave it disabled for local MongoDB image

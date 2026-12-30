@@ -24,6 +24,25 @@ def auth(c, email):
     t = c.post("/api/auth/login", json={"email": email, "password": "password123"}).json()["token"]
     return {"Authorization": f"Bearer {t}"}
 
+def test_cors_allows_configured_frontend_origin(client):
+    origins = [
+        origin.strip().rstrip("/")
+        for origin in os.getenv("FRONTEND_ORIGINS", "http://localhost:5173").split(",")
+        if origin.strip()
+    ]
+    origin = origins[0]
+    response = client.options(
+        "/api/auth/login",
+        headers={
+            "Origin": origin,
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "authorization,content-type",
+        },
+    )
+    assert response.status_code == 200
+    expected_origin = "*" if "*" in origins else origin
+    assert response.headers["access-control-allow-origin"] == expected_origin
+
 def test_rubric_must_add_up(client):
     bad = {**A, "questions": [{**Q, "max_marks": 9}]}
     assert client.post("/api/admin/assessments", json=bad, headers=auth(client, "a@x.com")).status_code == 422

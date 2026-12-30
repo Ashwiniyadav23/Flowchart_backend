@@ -1,6 +1,7 @@
-import io, logging
+import io, logging, os
 from datetime import timedelta
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 from PIL import Image, ImageOps
 from pymongo.errors import DuplicateKeyError
@@ -11,6 +12,17 @@ from . import storage
 
 log = logging.getLogger("api")
 app = FastAPI(title="Flowchart assessments")
+frontend_origins = [
+    origin.strip().rstrip("/")
+    for origin in os.getenv("FRONTEND_ORIGINS", "http://localhost:5173").split(",")
+    if origin.strip()
+]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=frontend_origins,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 admin, student = require("admin"), require("student")
 
 def get(col, query):
